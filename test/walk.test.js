@@ -51,9 +51,11 @@ test('the camera starts gently, never overshoots and stops exactly on the target
 });
 
 test('changing direction half way is smooth: the speed never jumps', () => {
-  let state = ride(1, { seconds: 0.4 }).at(-1);
+  // With the top speed the page uses for its longest tour (400 frames).
+  const maxSpeed = MAX_FRAMES_PER_SECOND / 399;
+  let state = ride(1, { seconds: 0.4, maxSpeed }).at(-1);
   assert.ok(state.v > 0);
-  const steps = ride(0, { from: state });
+  const steps = ride(0, { from: state, maxSpeed });
   steps.forEach((s, i) => { if (i) assert.ok(Math.abs(s.v - steps[i - 1].v) < 0.6, `speed jump at ${i}`); });
   assert.equal(steps.at(-1).p, 0);
 });
@@ -267,7 +269,21 @@ test('a missing folder is noticed after a few requests, once, and nothing else i
   assert.ok(asked.length <= 12);
 });
 
-test('it loads 1 in 8 on opening, the rest once the visitor moves, and frees everything on closing', async (t) => {
+test('the light version loads 1 in 8 on opening and the rest of its frames only once the visitor moves', async (t) => {
+  const { asked, canvas } = fakeBrowser(t, () => true);
+  const view = new WalkView(canvas, DEF, { light: true });
+  view.start();
+  await settle();
+  assert.equal(asked.length, loadPasses(200)[0].length);
+  view.setTarget(0.5);
+  await settle();
+  await settle();
+  await settle();
+  assert.equal(new Set(asked).size, 101, 'half of the frames, and the last one');
+  view.destroy();
+});
+
+test('it loads the first picture first, then every frame without waiting, and frees everything on closing', async (t) => {
   const { asked, open, canvas } = fakeBrowser(t, (i) => i !== 16); // one lost frame changes nothing
   let ready = 0;
   const view = new WalkView(canvas, DEF, { onReady: () => { ready += 1; }, onError: () => assert.fail('no error') });
@@ -275,13 +291,12 @@ test('it loads 1 in 8 on opening, the rest once the visitor moves, and frees eve
   await settle();
   assert.equal(ready, 1);
   assert.equal(asked[0], 0, 'the first picture comes first');
-  assert.equal(asked.length, loadPasses(200)[0].length);
-  view.setTarget(0.5);
+  assert.deepEqual([...asked.slice(0, 10)].sort((a, b) => a - b), loadPasses(200)[0].slice(0, 10), 'the first pass goes first');
   await settle();
   await settle();
   await settle();
   assert.equal(new Set(asked).size, 200);
-  assert.ok(open.size > 0 && open.size <= 40, `${open.size} decoded pictures in memory`);
+  assert.ok(open.size > 0 && open.size <= 60, `${open.size} decoded pictures in memory`);
   view.destroy();
   assert.equal(open.size, 0);
   assert.equal(view.blobs.size, 0);

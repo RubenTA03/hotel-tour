@@ -46,7 +46,7 @@ no build step.
 | --- | --- |
 | Image-sequence walkthrough | `js/walk.js` turns scroll progress into a frame and draws it on a 2D `<canvas>` (cover-fit, `devicePixelRatio`) |
 | Movement | A critically damped spring follows the scroll: it starts and stops gently, never overshoots, has a top speed, and uses real elapsed time, so it is the same on 60 Hz and 144 Hz screens |
-| Progressive loading | 1 frame in 8 on opening; once the visitor moves, 1 in 4, 1 in 2 and then all, always nearest to the camera first. Phones and data-saver connections skip every other frame. Until a frame arrives, the nearest one is shown |
+| Progressive loading | 1 frame in 8 on opening; as soon as the first picture is on screen, 1 in 4, 1 in 2 and then all, always nearest to the camera first. Phones and data-saver connections wait for the visitor to move and skip every other frame. Until a frame arrives, the nearest one is shown |
 | Bounded memory | Compressed frames are kept, but only a window of decoded bitmaps. Closing the tour aborts the loads and releases everything |
 | Failing well | If the images of a tour are missing, a few requests are enough to notice: the page says so and keeps the way out and the booking button |
 | Scroll-driven hero | The zoom into the building is a pure function of the scroll position, with easing |

@@ -9,7 +9,7 @@
 // A tour is plain data (see tours.js): { kind: 'walk', dir, frames, stops: [{ at }, ...] }
 
 /** Seconds the camera takes to settle behind the scroll. */
-export const GLIDE_TIME = 0.4;
+export const GLIDE_TIME = 0.16;
 /** Top speed of the camera, in frames of the sequence per second, so a long jump is still a ride. */
 export const MAX_FRAMES_PER_SECOND = 120;
 /** Below this distance (and almost no speed) the camera stops exactly on the target. */
@@ -147,10 +147,10 @@ export class Lru {
   get size() { return this.map.size; }
 }
 
-const DECODED_LIMIT = 40; // 1280×720 bitmaps are ~3.7 MB each: keep a window, not the whole ride
+const DECODED_LIMIT = 60; // 1280×720 bitmaps are ~3.7 MB each: keep a window, not the whole ride
 const DECODED_LIMIT_LIGHT = 20;
 const CONCURRENCY = 6;
-const LOOKAHEAD = 5; // loaded frames decoded ahead of the camera
+const LOOKAHEAD = 12; // loaded frames decoded ahead of the camera
 const GIVE_UP_AFTER = 6; // failed requests, with none that worked, before saying the tour is missing
 const MAX_CANVAS_WIDTH = 1920; // the frames are 1280 wide: a bigger canvas only costs work
 
@@ -180,7 +180,11 @@ export class WalkView {
     this.passes = reduced
       ? [[...new Set(def.stops.map((stop) => frameForProgress(stop.at, this.count)))]]
       : loadPasses(this.count, light ? LIGHT_STRIDES : STRIDES);
-    this.moved = false; // until the visitor moves, only the first pass is downloaded
+    // Only the first pass (1 frame in 8) is asked for at first. The rest follows as soon as the
+    // first picture is on screen, so the first scroll already finds the frames; the light version
+    // (phones, data saver) and reduced motion wait for the visitor to move.
+    this.eager = !light && !reduced;
+    this.moved = false;
     this.active = 0;
     this.failures = 0;
     this.ready = false;
@@ -208,7 +212,8 @@ export class WalkView {
   pump() {
     while (!this.destroyed && !this.failed && this.active < CONCURRENCY) {
       const here = frameForProgress(this.progress, this.count);
-      const index = takeNext(this.passes, here, { direction: this.direction, depth: this.moved ? this.passes.length : 1 });
+      const all = this.moved || (this.eager && this.ready);
+      const index = takeNext(this.passes, here, { direction: this.direction, depth: all ? this.passes.length : 1 });
       if (index < 0) return;
       this.fetchFrame(index);
     }
@@ -250,7 +255,7 @@ export class WalkView {
       const bitmap = await createImageBitmap(this.blobs.get(index));
       if (this.destroyed) { bitmap.close?.(); return; }
       this.bitmaps.set(index, bitmap);
-      if (!this.ready) { this.ready = true; this.onReady(); }
+      if (!this.ready) { this.ready = true; this.onReady(); this.pump(); }
     } catch {
       this.blobs.delete(index); // undecodable: treat as missing
       this.failures += 1;
