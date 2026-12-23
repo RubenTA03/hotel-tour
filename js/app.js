@@ -396,7 +396,7 @@ function startTour(id, { room = null }) {
   document.documentElement.style.overflow = 'hidden';
   $('tourTrack').style.height = `${160 + def.frames * 2}vh`; // longer tours get more scroll, same pace
   root.scrollTop = 0;
-  $('tourTitle').textContent = room ? `${t('tour.room', { id: room.id })} · ${t(`types.${room.type}.name`)}` : t(id.startsWith('room-') ? `types.${id.replace('room-', '')}.name` : `zones.${id.replace('zone-', '')}.name`);
+  $('tourTitle').textContent = room ? `${window.innerWidth < 600 ? room.id : t('tour.room', { id: room.id })} · ${t(`types.${room.type}.name`)}` : t(id.startsWith('room-') ? `types.${id.replace('room-', '')}.name` : `zones.${id.replace('zone-', '')}.name`);
   $('tourHint').textContent = t(canHover ? 'tour.walkHint' : 'tour.hintTouch');
   $('tourHint').classList.remove('off');
   $('tourEnd').classList.remove('show');
