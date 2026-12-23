@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hotel Salnera · Recorre el hotel antes de reservar</title>
+  <meta name="description" content="Demostración: fachada interactiva, plano por plantas, recorridos en 3D por habitaciones y espacios comunes, y reserva de prueba.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-src https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0f2233">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preload" as="image" href="assets/img/facade-1920.jpg">
+</head>
+<body>
+  <a class="skip" href="#rooms" data-t="nav.skip"></a>
+
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#hero" aria-label="Hotel Salnera">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2 2 1 2 1M2 21c3 0 3-2 6-2s3 2 6 2 3-2 6-2 2 1 2 1M12 3a5 5 0 0 1 5 5H7a5 5 0 0 1 5-5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Hotel Salnera</span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#rooms" data-t="nav.rooms"></a>
+      <a href="#spaces" data-t="nav.spaces"></a>
+      <a href="#services" data-t="nav.services"></a>
+      <a href="#location" data-t="nav.location"></a>
+      <a href="#faq" data-t="nav.faq"></a>
+      <a href="#contact" data-t="nav.contact"></a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="mineBtn" type="button" data-t="cta.mine"></button>
+      <button class="btn btn-ghost lang" id="langBtn" type="button"></button>
+      <button class="btn btn-primary" id="bookBtn" type="button" data-t="nav.book"></button>
+    </div>
+  </header>
+
+  <section class="hero" id="hero" aria-labelledby="heroTitle">
+    <div class="hero-sticky">
+      <div class="stage" id="stage">
+        <img id="facade" src="assets/img/facade-1920.jpg" alt="" width="3840" height="2563">
+        <div class="bands" id="bands"></div>
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-copy" id="heroCopy">
+        <p class="kicker" data-t="hero.kicker"></p>
+        <h1 id="heroTitle" data-t="hero.title"></h1>
+        <p class="lead" data-t="hero.lead"></p>
+        <p class="scroll-hint"><span data-t="hero.scroll"></span><i aria-hidden="true"></i></p>
+      </div>
+      <div class="sign" id="sign">
+        <strong data-t="hero.signTitle"></strong>
+        <span id="signText"></span>
+      </div>
+      <nav class="rail" id="rail"></nav>
+      <div class="tip" id="tip" role="status"></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="section" id="rooms">
+      <div class="wrap">
+        <h2 data-t="rooms.title"></h2>
+        <p class="section-lead" data-t="rooms.lead"></p>
+        <div class="cards cards-4" id="roomCards"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="spaces">
+      <div class="wrap">
+        <h2 data-t="spaces.title"></h2>
+        <p class="section-lead" data-t="spaces.lead"></p>
+        <div class="cards cards-3" id="zoneCards"></div>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="wrap">
+        <h2 data-t="services.title"></h2>
+        <ul class="services" id="serviceList"></ul>
+        <div class="times">
+          <h3 data-t="services.timesTitle"></h3>
+          <ul id="timesList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="location">
+      <div class="wrap split">
+        <div>
+          <h2 data-t="location.title"></h2>
+          <p class="section-lead" data-t="location.lead"></p>
+          <dl class="ways" id="wayList"></dl>
+          <p class="note" data-t="location.source"></p>
+        </div>
+        <div class="map" id="map"></div>
+      </div>
+    </section>
+
+    <section class="section" id="reviews">
+      <div class="wrap">
+        <h2 data-t="reviews.title"></h2>
+        <p class="note" data-t="reviews.note"></p>
+        <div class="cards cards-3" id="reviewList"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="faq">
+      <div class="wrap narrow">
+        <h2 data-t="faq.title"></h2>
+        <div id="faqList"></div>
+      </div>
+    </section>
+
+    <section class="section cta" id="contact">
+      <div class="wrap split">
+        <div>
+          <h2 data-t="cta.title"></h2>
+          <p class="section-lead" data-t="cta.lead"></p>
+          <p class="cta-actions">
+            <button class="btn btn-primary btn-lg" id="ctaPick" type="button" data-t="cta.pick"></button>
+            <button class="btn btn-outline btn-lg" id="ctaMine" type="button" data-t="cta.mine"></button>
+          </p>
+          <dl class="contact-data">
+            <dt data-t="contact.phone"></dt><dd data-t="contact.phoneValue"></dd>
+            <dt data-t="contact.mail"></dt><dd data-t="contact.mailValue"></dd>
+          </dl>
+        </div>
+        <form class="panel" id="contactForm" novalidate>
+          <h3 data-t="contact.title"></h3>
+          <p class="note" data-t="contact.lead"></p>
+          <label><span data-t="contact.name"></span><input name="name" autocomplete="name" maxlength="80"></label>
+          <label><span data-t="contact.email"></span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
+          <label><span data-t="contact.message"></span><textarea name="message" rows="4" maxlength="1000"></textarea></label>
+          <p class="form-msg" id="contactMsg" role="status"></p>
+          <button class="btn btn-primary" type="submit" data-t="contact.send"></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p data-t="footer.note"></p>
+      <p class="small"><strong data-t="footer.credits"></strong>: <span data-t="footer.creditsText"></span></p>
+      <p><a href="#hero" data-t="footer.top"></a></p>
+    </div>
+  </footer>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheetTitle"></h2>
+        <p id="sheetLead"></p>
+      </div>
+      <button class="btn btn-ghost" id="sheetClose" type="button" data-t="sheet.back"></button>
+    </div>
+    <div class="sheet-tools">
+      <div class="tabs" id="levelTabs" role="group"></div>
+      <fieldset class="dates" id="sheetDates">
+        <legend data-t="sheet.dates"></legend>
+        <label><span data-t="sheet.checkIn"></span><input type="date" id="dateIn"></label>
+        <label><span data-t="sheet.checkOut"></span><input type="date" id="dateOut"></label>
+      </fieldset>
+    </div>
+    <p class="form-msg error" id="sheetMsg" role="status"></p>
+    <div class="sheet-body" id="sheetBody"></div>
+  </dialog>
+
+  <div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle" tabindex="-1">
+    <div class="tour-track" id="tourTrack">
+      <div class="tour-view">
+        <canvas id="tourWalkCanvas" role="img"></canvas>
+        <div class="tour-shade" aria-hidden="true"></div>
+        <div class="tour-top">
+          <p id="tourTitle"></p>
+          <button class="btn btn-glass" id="tourClose" type="button" data-t="tour.close"></button>
+        </div>
+        <p class="tour-status" id="tourStatus" role="status"></p>
+        <div class="tour-caption" id="tourCaption" aria-live="polite">
+          <p class="tour-step" id="tourStep"></p>
+          <h3 id="tourHead"></h3>
+          <p id="tourText"></p>
+        </div>
+        <p class="tour-badge" id="tourBadge"></p>
+        <nav class="tour-walkbar" id="tourWalkbar">
+          <div class="walkbar-line" aria-hidden="true"><span class="walkbar-fill" id="walkFill"></span></div>
+          <ul class="walkbar-stops" id="walkStops"></ul>
+        </nav>
+        <p class="tour-hint" id="tourHint"></p>
+        <div class="tour-end" id="tourEnd"></div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="modal" id="booking" aria-labelledby="bookingTitle">
+    <div id="bookingBody"></div>
+  </dialog>
+
+  <dialog class="modal" id="mine" aria-labelledby="mineTitle">
+    <div id="mineBody"></div>
+  </dialog>
+
+  <noscript><p class="noscript">Esta demostración necesita JavaScript para mover la cámara y calcular la reserva.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

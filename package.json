@@ -1,0 +1,16 @@
+{
+  "name": "hotel-tour",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Rubén Tercero",
+  "homepage": "https://rubenta03.github.io/portfolio/hotel-tour/",
+  "repository": { "type": "git", "url": "https://github.com/RubenTA03/hotel-tour.git" },
+  "description": "Fictional hotel website (portfolio project): scroll-driven 3D walkthroughs rendered in Blender, clickable building and floor plan, demo booking.",
+  "type": "module",
+  "scripts": {
+    "serve": "node tools/serve.js",
+    "build": "node tools/build-demo.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "license": "MIT"
+}
